@@ -10,17 +10,52 @@ import org.springframework.mail.javamail.JavaMailSender;
 
 class TrailsMailNotifierAutoConfigurationTest {
 
+    @org.junit.jupiter.api.DisplayName("Should register one SMTP notifier")
     @Test
-    void shouldRegisterOneSmtpNotifierAndItsDedicatedMailSender() {
-        contextRunner().run(context -> {
-            assertThat(context).hasSingleBean(Notifier.class);
-            assertThat(context).hasSingleBean(JavaMailSender.class);
-            assertThat(context).hasSingleBean(MailProperties.class);
-            assertThat(context.getBean(MailProperties.class)
-                              .smtpAuthentication()).isEmpty();
-        });
+    void shouldRegisterOneSmtpNotifier() {
+        new ApplicationContextRunner().withConfiguration(AutoConfigurations.of(MailNotifierAutoConfiguration.class))
+                                      .withPropertyValues("trails.notifier.smtp.host=smtp.example.test",
+                                              "trails.notifier.smtp.port=587",
+                                              "trails.notifier.smtp.sender=sender@example.test",
+                                              "trails.notifier.smtp.tls=starttls")
+                                      .run(context -> assertThat(context).hasSingleBean(Notifier.class));
     }
 
+    @org.junit.jupiter.api.DisplayName("Should register a dedicated mail sender")
+    @Test
+    void shouldRegisterDedicatedMailSender() {
+        new ApplicationContextRunner().withConfiguration(AutoConfigurations.of(MailNotifierAutoConfiguration.class))
+                                      .withPropertyValues("trails.notifier.smtp.host=smtp.example.test",
+                                              "trails.notifier.smtp.port=587",
+                                              "trails.notifier.smtp.sender=sender@example.test",
+                                              "trails.notifier.smtp.tls=starttls")
+                                      .run(context -> assertThat(context).hasSingleBean(JavaMailSender.class));
+    }
+
+    @org.junit.jupiter.api.DisplayName("Should register SMTP properties")
+    @Test
+    void shouldRegisterSmtpProperties() {
+        new ApplicationContextRunner().withConfiguration(AutoConfigurations.of(MailNotifierAutoConfiguration.class))
+                                      .withPropertyValues("trails.notifier.smtp.host=smtp.example.test",
+                                              "trails.notifier.smtp.port=587",
+                                              "trails.notifier.smtp.sender=sender@example.test",
+                                              "trails.notifier.smtp.tls=starttls")
+                                      .run(context -> assertThat(context).hasSingleBean(MailProperties.class));
+    }
+
+    @org.junit.jupiter.api.DisplayName("Should leave authentication empty when credentials are absent")
+    @Test
+    void shouldLeaveAuthenticationEmptyWhenAbsent() {
+        new ApplicationContextRunner().withConfiguration(AutoConfigurations.of(MailNotifierAutoConfiguration.class))
+                                      .withPropertyValues("trails.notifier.smtp.host=smtp.example.test",
+                                              "trails.notifier.smtp.port=587",
+                                              "trails.notifier.smtp.sender=sender@example.test",
+                                              "trails.notifier.smtp.tls=starttls")
+                                      .run(context -> assertThat(context.getBean(MailProperties.class)
+                                                                      .smtpAuthentication()).isEmpty());
+    }
+
+    @org.junit.jupiter.api.DisplayName("Should bind configured authentication credentials")
     @Test
     void shouldBindConfiguredAuthenticationCredentials() {
         contextRunner().withPropertyValues("trails.notifier.smtp.authentication.username=mailer",
@@ -32,6 +67,7 @@ class TrailsMailNotifierAutoConfigurationTest {
                        });
     }
 
+    @org.junit.jupiter.api.DisplayName("Should fail when sender is missing")
     @Test
     void shouldFailWhenSenderIsMissing() {
         contextRunner().withPropertyValues("trails.notifier.smtp.sender=")

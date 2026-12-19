@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 
 class MailPropertiesTest {
 
+    @org.junit.jupiter.api.DisplayName("Should canonicalize sender and static recipients")
     @Test
     void shouldCanonicalizeSenderAndStaticRecipients() {
         MailProperties properties = properties(" Sender@Example.Test ", List.of(" Alerts@Example.Test "),
@@ -19,18 +20,21 @@ class MailPropertiesTest {
         assertThat(properties.recipients()).containsExactly("Alerts@example.test");
     }
 
+    @org.junit.jupiter.api.DisplayName("Should reject partial authentication")
     @Test
     void shouldRejectPartialAuthentication() {
         assertThatIllegalArgumentException().isThrownBy(() -> new Authentication("mailer", null))
                                             .withMessageContaining("must contain a valid username and password.");
     }
 
+    @org.junit.jupiter.api.DisplayName("Should reject blank authentication credentials")
     @Test
     void shouldRejectBlankAuthenticationCredentials() {
         assertThatIllegalArgumentException().isThrownBy(() -> new Authentication(" ", "secret"))
                                             .withMessageContaining("must contain a valid username and password.");
     }
 
+    @org.junit.jupiter.api.DisplayName("Should reject missing TLS mode")
     @Test
     void shouldRejectMissingTlsMode() {
         assertThatIllegalArgumentException().isThrownBy(
@@ -38,6 +42,7 @@ class MailPropertiesTest {
                                             .withMessage("trails.notifier.smtp.tls is required");
     }
 
+    @org.junit.jupiter.api.DisplayName("Should reject out of range port")
     @Test
     void shouldRejectOutOfRangePort() {
         assertThatIllegalArgumentException().isThrownBy(() -> new MailProperties("smtp.example.test", 65_536,
@@ -45,6 +50,7 @@ class MailPropertiesTest {
                                             .withMessage("trails.notifier.smtp.port must be between 1 and 65535");
     }
 
+    @org.junit.jupiter.api.DisplayName("Should reject non positive timeout")
     @Test
     void shouldRejectNonPositiveTimeout() {
         assertThatIllegalArgumentException().isThrownBy(() -> new MailProperties("smtp.example.test", 587,

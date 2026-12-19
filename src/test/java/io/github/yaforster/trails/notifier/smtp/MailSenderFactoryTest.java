@@ -5,36 +5,68 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.time.Duration;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 
 class MailSenderFactoryTest {
 
-    @Test
-    void shouldRequireStartTlsAndConfigureFiniteTimeouts() {
-        JavaMailSenderImpl sender = MailSenderFactory.create(properties(TLSMode.STARTTLS));
+    @org.junit.jupiter.api.DisplayName("STARTTLS configures the required SMTP property")
+    @ParameterizedTest(name = "{0} = {1}")
+    @CsvSource({"mail.smtp.starttls.enable, true", "mail.smtp.starttls.required, true",
+            "mail.smtp.ssl.checkserveridentity, true", "mail.smtp.connectiontimeout, 1000", "mail.smtp.timeout, 2000",
+            "mail.smtp.writetimeout, 3000"})
+    void shouldConfigureStartTlsProperty(String property, String value) {
+        MailProperties settings = new MailProperties("smtp.example.test", 587, "sender@example.test", List.of(),
+                TLSMode.STARTTLS, new Authentication("mailer", "secret"), Duration.ofSeconds(1), Duration.ofSeconds(2),
+                Duration.ofSeconds(3));
+        JavaMailSenderImpl sender = MailSenderFactory.create(settings);
 
-        assertThat(sender.getJavaMailProperties()).containsEntry("mail.smtp.starttls.enable", "true")
-                                                  .containsEntry("mail.smtp.starttls.required", "true")
-                                                  .containsEntry("mail.smtp.ssl.checkserveridentity", "true")
-                                                  .containsEntry("mail.smtp.connectiontimeout", "1000")
-                                                  .containsEntry("mail.smtp.timeout", "2000")
-                                                  .containsEntry("mail.smtp.writetimeout", "3000")
-                                                  .doesNotContainKey("mail.smtp.ssl.enable");
+        assertThat(sender.getJavaMailProperties()).containsEntry(property, value);
     }
 
+    @org.junit.jupiter.api.DisplayName("STARTTLS does not enable implicit TLS")
+    @Test
+    void shouldNotEnableImplicitTlsForStartTls() {
+        MailProperties settings = new MailProperties("smtp.example.test", 587, "sender@example.test", List.of(),
+                TLSMode.STARTTLS, new Authentication("mailer", "secret"), Duration.ofSeconds(1), Duration.ofSeconds(2),
+                Duration.ofSeconds(3));
+        JavaMailSenderImpl sender = MailSenderFactory.create(settings);
+
+        assertThat(sender.getJavaMailProperties()).doesNotContainKey("mail.smtp.ssl.enable");
+    }
+
+    @org.junit.jupiter.api.DisplayName("Should use TLS from connection start when configured")
     @Test
     void shouldUseTlsFromConnectionStartWhenConfigured() {
-        JavaMailSenderImpl sender = MailSenderFactory.create(properties(TLSMode.IMPLICIT));
+        MailProperties settings = new MailProperties("smtp.example.test", 587, "sender@example.test", List.of(),
+                TLSMode.IMPLICIT, new Authentication("mailer", "secret"), Duration.ofSeconds(1), Duration.ofSeconds(2),
+                Duration.ofSeconds(3));
+        JavaMailSenderImpl sender = MailSenderFactory.create(settings);
 
-        assertThat(sender.getJavaMailProperties()).containsEntry("mail.smtp.ssl.enable", "true")
-                                                  .containsEntry("mail.smtp.ssl.checkserveridentity", "true")
-                                                  .doesNotContainKey("mail.smtp.starttls.enable");
+        assertThat(sender.getJavaMailProperties()).containsEntry("mail.smtp.ssl.enable", "true");
     }
 
-    private static MailProperties properties(TLSMode tls) {
-        return new MailProperties("smtp.example.test", 587, "sender@example.test", List.of(), tls,
-                new Authentication("mailer", "secret"), Duration.ofSeconds(1), Duration.ofSeconds(2),
+    @org.junit.jupiter.api.DisplayName("Implicit TLS verifies server identity")
+    @Test
+    void shouldVerifyServerIdentityForImplicitTls() {
+        MailProperties settings = new MailProperties("smtp.example.test", 587, "sender@example.test", List.of(),
+                TLSMode.IMPLICIT, new Authentication("mailer", "secret"), Duration.ofSeconds(1), Duration.ofSeconds(2),
                 Duration.ofSeconds(3));
+        JavaMailSenderImpl sender = MailSenderFactory.create(settings);
+
+        assertThat(sender.getJavaMailProperties()).containsEntry("mail.smtp.ssl.checkserveridentity", "true");
+    }
+
+    @org.junit.jupiter.api.DisplayName("Implicit TLS does not enable STARTTLS")
+    @Test
+    void shouldNotEnableStartTlsForImplicitTls() {
+        MailProperties settings = new MailProperties("smtp.example.test", 587, "sender@example.test", List.of(),
+                TLSMode.IMPLICIT, new Authentication("mailer", "secret"), Duration.ofSeconds(1), Duration.ofSeconds(2),
+                Duration.ofSeconds(3));
+        JavaMailSenderImpl sender = MailSenderFactory.create(settings);
+
+        assertThat(sender.getJavaMailProperties()).doesNotContainKey("mail.smtp.starttls.enable");
     }
 
 }
