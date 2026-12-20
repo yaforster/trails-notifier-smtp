@@ -1,12 +1,11 @@
 package io.github.yaforster.trails.notifier.smtp;
 
 import io.github.yaforster.trails.core.notification.EmailRecipients;
-import org.apache.commons.lang3.StringUtils;
-import org.springframework.boot.context.properties.ConfigurationProperties;
-
 import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
  * Validated configuration for TLS-protected SMTP notification delivery. Spring Boot binds these values from the
@@ -137,8 +136,7 @@ public record MailProperties(String host, Integer port, String sender, List<Stri
             throw new IllegalArgumentException(REQUIRED_PROPERTY_MESSAGE.formatted("trails.notifier.smtp.sender"));
         }
         try {
-            return new EmailRecipients(List.of(value)).values()
-                                                      .getFirst();
+            return new EmailRecipients(List.of(value)).values().getFirst();
         } catch (IllegalArgumentException exception) {
             throw new IllegalArgumentException(INVALID_EMAIL_MESSAGE.formatted("trails.notifier.smtp.sender"),
                     exception);

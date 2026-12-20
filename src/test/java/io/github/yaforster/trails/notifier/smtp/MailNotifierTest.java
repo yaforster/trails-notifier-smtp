@@ -6,25 +6,25 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import io.github.yaforster.trails.core.data.ResultIndicator;
 import io.github.yaforster.trails.core.data.TestRunTerminalStatus;
 import io.github.yaforster.trails.core.notification.EmailRecipients;
 import io.github.yaforster.trails.sdk.notification.TerminalRunNotification;
-import java.net.URI;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
-import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
-import io.github.yaforster.trails.core.data.ResultIndicator;
-import jakarta.mail.Session;
 import jakarta.mail.Multipart;
 import jakarta.mail.Part;
+import jakarta.mail.Session;
 import jakarta.mail.internet.MimeMessage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.net.URI;
+import java.util.List;
+import java.util.Optional;
 import java.util.Properties;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.mockito.ArgumentCaptor;
 import org.springframework.mail.javamail.JavaMailSender;
 
 class MailNotifierTest {
@@ -43,15 +43,11 @@ class MailNotifierTest {
 
         ArgumentCaptor<MimeMessage> message = ArgumentCaptor.forClass(MimeMessage.class);
         verify(mailSender).send(message.capture());
-        assertThat(List.of(message.getValue()
-                                  .getFrom()[0].toString(),
-                message.getValue()
-                       .getAllRecipients()[0].toString(),
-                message.getValue()
-                       .getAllRecipients()[1].toString(),
-                message.getValue()
-                       .getSubject())).containsExactly("sender@example.test", "alerts@example.test",
-                               "owner@example.test", "[PASSED] Trails run #42");
+        assertThat(
+                List.of(message.getValue().getFrom()[0].toString(), message.getValue().getAllRecipients()[0].toString(),
+                        message.getValue().getAllRecipients()[1].toString(), message.getValue().getSubject()))
+                .containsExactly("sender@example.test", "alerts@example.test", "owner@example.test",
+                        "[PASSED] Trails run #42");
     }
 
     @org.junit.jupiter.api.DisplayName("Should not send when neither static nor dynamic recipients exist")
@@ -88,8 +84,7 @@ class MailNotifierTest {
         ArgumentCaptor<MimeMessage> sent = ArgumentCaptor.forClass(MimeMessage.class);
         verify(mailSender).send(sent.capture());
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        sent.getValue()
-            .writeTo(bytes);
+        sent.getValue().writeTo(bytes);
         MimeMessage decoded = new MimeMessage(Session.getInstance(new Properties()),
                 new ByteArrayInputStream(bytes.toByteArray()));
         Multipart alternatives = alternatives(decoded);
@@ -112,14 +107,11 @@ class MailNotifierTest {
         ArgumentCaptor<MimeMessage> sent = ArgumentCaptor.forClass(MimeMessage.class);
         verify(mailSender).send(sent.capture());
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        sent.getValue()
-            .writeTo(bytes);
+        sent.getValue().writeTo(bytes);
         MimeMessage decoded = new MimeMessage(Session.getInstance(new Properties()),
                 new ByteArrayInputStream(bytes.toByteArray()));
         Multipart alternatives = alternatives(decoded);
-        assertThat(alternatives.getBodyPart(0)
-                               .getContentType()).startsWith("text/plain;")
-                                                 .contains("UTF-8");
+        assertThat(alternatives.getBodyPart(0).getContentType()).startsWith("text/plain;").contains("UTF-8");
     }
 
     @org.junit.jupiter.api.DisplayName("Should encode HTML as UTF 8 for every outcome")
@@ -138,14 +130,11 @@ class MailNotifierTest {
         ArgumentCaptor<MimeMessage> sent = ArgumentCaptor.forClass(MimeMessage.class);
         verify(mailSender).send(sent.capture());
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        sent.getValue()
-            .writeTo(bytes);
+        sent.getValue().writeTo(bytes);
         MimeMessage decoded = new MimeMessage(Session.getInstance(new Properties()),
                 new ByteArrayInputStream(bytes.toByteArray()));
         Multipart alternatives = alternatives(decoded);
-        assertThat(alternatives.getBodyPart(1)
-                               .getContentType()).startsWith("text/html;")
-                                                 .contains("UTF-8");
+        assertThat(alternatives.getBodyPart(1).getContentType()).startsWith("text/html;").contains("UTF-8");
     }
 
     @org.junit.jupiter.api.DisplayName("Should include outcome and execution in plain text for every outcome")
@@ -164,17 +153,12 @@ class MailNotifierTest {
         ArgumentCaptor<MimeMessage> sent = ArgumentCaptor.forClass(MimeMessage.class);
         verify(mailSender).send(sent.capture());
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        sent.getValue()
-            .writeTo(bytes);
+        sent.getValue().writeTo(bytes);
         MimeMessage decoded = new MimeMessage(Session.getInstance(new Properties()),
                 new ByteArrayInputStream(bytes.toByteArray()));
         Multipart alternatives = alternatives(decoded);
-        String plainText = alternatives.getBodyPart(0)
-                                       .getContent()
-                                       .toString();
-        assertThat(plainText).contains(label + " — Trails run #42", notification.executionId()
-                                                                                .toString(),
-                "?a=1&b=2");
+        String plainText = alternatives.getBodyPart(0).getContent().toString();
+        assertThat(plainText).contains(label + " — Trails run #42", notification.executionId().toString(), "?a=1&b=2");
     }
 
     @org.junit.jupiter.api.DisplayName("Should include outcome and execution in HTML for every outcome")
@@ -193,17 +177,13 @@ class MailNotifierTest {
         ArgumentCaptor<MimeMessage> sent = ArgumentCaptor.forClass(MimeMessage.class);
         verify(mailSender).send(sent.capture());
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        sent.getValue()
-            .writeTo(bytes);
+        sent.getValue().writeTo(bytes);
         MimeMessage decoded = new MimeMessage(Session.getInstance(new Properties()),
                 new ByteArrayInputStream(bytes.toByteArray()));
         Multipart alternatives = alternatives(decoded);
-        String html = alternatives.getBodyPart(1)
-                                  .getContent()
-                                  .toString();
+        String html = alternatives.getBodyPart(1).getContent().toString();
         assertThat(org.springframework.web.util.HtmlUtils.htmlUnescape(html)).contains(label + " — Trails run #42",
-                notification.executionId()
-                            .toString());
+                notification.executionId().toString());
     }
 
     @org.junit.jupiter.api.DisplayName("Should escape result links in HTML for every outcome")
@@ -222,14 +202,11 @@ class MailNotifierTest {
         ArgumentCaptor<MimeMessage> sent = ArgumentCaptor.forClass(MimeMessage.class);
         verify(mailSender).send(sent.capture());
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        sent.getValue()
-            .writeTo(bytes);
+        sent.getValue().writeTo(bytes);
         MimeMessage decoded = new MimeMessage(Session.getInstance(new Properties()),
                 new ByteArrayInputStream(bytes.toByteArray()));
         Multipart alternatives = alternatives(decoded);
-        String html = alternatives.getBodyPart(1)
-                                  .getContent()
-                                  .toString();
+        String html = alternatives.getBodyPart(1).getContent().toString();
         assertThat(html).contains("href=\"https://trails.example.test/runs/42?a=1&amp;b=2\"");
     }
 
@@ -237,9 +214,9 @@ class MailNotifierTest {
     @ParameterizedTest
     @org.junit.jupiter.params.provider.ValueSource(strings = {"javascript:alert(1)", "/runs/42"})
     void shouldRenderNonWebUrisAsText(String uri) {
-        assertThat(MailContent.from(notification(Optional.of(URI.create(uri)), Optional.empty()))
-                              .html()).contains("Result: " + uri)
-                                      .doesNotContain("href=");
+        assertThat(MailContent.from(notification(Optional.of(URI.create(uri)), Optional.empty())).html())
+                .contains("Result: " + uri)
+                .doesNotContain("href=");
     }
 
     private static Multipart alternatives(Part part) throws Exception {

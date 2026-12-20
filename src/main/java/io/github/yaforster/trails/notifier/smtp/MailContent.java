@@ -6,7 +6,6 @@ import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
-import org.jspecify.annotations.NonNull;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 import org.thymeleaf.templatemode.TemplateMode;
@@ -20,8 +19,7 @@ record MailContent(String subject, String plainText, String html) {
     static MailContent from(TerminalRunNotification notification) {
         long testRunId = notification.testRunId();
         var resultUri = notification.resultUri();
-        String resultText = resultUri.map(uri -> "\nResult: " + uri)
-                                     .orElse("");
+        String resultText = resultUri.map(uri -> "\nResult: " + uri).orElse("");
         Outcome outcome = outcome(notification);
         String heading = buildHeading(outcome, testRunId);
         String details = "Execution: " + notification.executionId();
@@ -43,8 +41,7 @@ record MailContent(String subject, String plainText, String html) {
     }
 
     private static String buildMailSubject(long testRunId, Outcome outcome) {
-        String resultLabel = outcome.label()
-                                    .toUpperCase(Locale.ROOT);
+        String resultLabel = outcome.label().toUpperCase(Locale.ROOT);
         return "[" + resultLabel + "] Trails run #" + testRunId;
     }
 
@@ -53,15 +50,11 @@ record MailContent(String subject, String plainText, String html) {
     }
 
     private static Boolean getLinkToResultFlag(TerminalRunNotification notification) {
-        return notification.resultUri()
-                           .map(MailContent::isWebUri)
-                           .orElse(false);
+        return notification.resultUri().map(MailContent::isWebUri).orElse(false);
     }
 
     private static String getResultUri(TerminalRunNotification notification) {
-        return notification.resultUri()
-                           .map(URI::toString)
-                           .orElse("");
+        return notification.resultUri().map(URI::toString).orElse("");
     }
 
     private static boolean isWebUri(URI uri) {
@@ -91,6 +84,5 @@ record MailContent(String subject, String plainText, String html) {
         };
     }
 
-    private record Outcome(String label, String color) {
-    }
+    private record Outcome(String label, String color) {}
 }

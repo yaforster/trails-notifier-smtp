@@ -3,12 +3,12 @@ package io.github.yaforster.trails.notifier.smtp;
 import io.github.yaforster.trails.sdk.composition.AdapterId;
 import io.github.yaforster.trails.sdk.notification.Notifier;
 import io.github.yaforster.trails.sdk.notification.TerminalRunNotification;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Objects;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Objects;
 import org.springframework.mail.MailPreparationException;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -44,8 +44,7 @@ final class MailNotifier implements Notifier {
 
     private List<String> recipients(TerminalRunNotification notification) {
         LinkedHashSet<String> recipients = new LinkedHashSet<>(properties.recipients());
-        notification.emailRecipients()
-                    .ifPresent(requestRecipients -> recipients.addAll(requestRecipients.values()));
+        notification.emailRecipients().ifPresent(requestRecipients -> recipients.addAll(requestRecipients.values()));
         return List.copyOf(recipients);
     }
 
